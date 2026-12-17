@@ -1,0 +1,26 @@
+{
+  "application": {
+    "name": "Afterglow",
+    "environment": "development",
+    "debug": false
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "logs/application.log",
+    "console_enabled": true,
+    "file_enabled": true,
+    "max_bytes": 10485760,
+    "backup_count": 5
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8000
+  },
+  "settings": {
+    "api_base_url": "https://api.tvmaze.com",
+    "request_timeout_seconds": 12,
+    "favorites_storage_key": "afterglow-saved-shows-v1",
+    "theme_storage_key": "afterglow-theme-v1",
+    "default_theme": "dark"
+  }
+}

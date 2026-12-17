@@ -1,0 +1,87 @@
+{
+  "paths": {
+    "source": "messy_sales.csv",
+    "clean_output": "cleaned_sales.csv",
+    "chart_output": "sales_charts",
+    "dashboard_output": "sales_dashboard.html"
+  },
+  "cleaning": {
+    "date_formats": [
+      "%Y-%m-%d",
+      "%d/%m/%Y",
+      "%d-%m-%Y"
+    ],
+    "number_words": {
+      "one": 1,
+      "two": 2,
+      "three": 3,
+      "four": 4,
+      "five": 5,
+      "six": 6,
+      "seven": 7,
+      "eight": 8,
+      "nine": 9,
+      "ten": 10
+    },
+    "numeric_quantity_text": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "product_categories": {
+      "Laptop Stand": "Accessories",
+      "Wireless Mouse": "Accessories",
+      "Headset": "Accessories",
+      "USB-C Dock": "Hardware",
+      "Webcam": "Hardware"
+    },
+    "inferred_order_id": "ORD1018",
+    "inferred_order_date": "2026-09-11"
+  },
+  "outputs": {
+    "cleaned_fieldnames": [
+      "Date",
+      "Order_ID",
+      "Region",
+      "Salesperson",
+      "Product",
+      "Category",
+      "Quantity",
+      "Unit_Price",
+      "Total_Sales"
+    ],
+    "charts": {
+      "revenue_by_region": {
+        "filename": "revenue_by_region.svg",
+        "title": "Revenue by Region (GBP)"
+      },
+      "revenue_by_product": {
+        "filename": "revenue_by_product.svg",
+        "title": "Revenue by Product (GBP)"
+      },
+      "daily_revenue": {
+        "filename": "daily_revenue.svg",
+        "title": "Daily Revenue (GBP)"
+      },
+      "pie_revenue_by_region": {
+        "filename": "pie_revenue_by_region.svg",
+        "title": "Revenue Share by Region"
+      },
+      "pie_revenue_by_category": {
+        "filename": "pie_revenue_by_category.svg",
+        "title": "Revenue Share by Category"
+      },
+      "pie_revenue_by_product": {
+        "filename": "pie_revenue_by_product.svg",
+        "title": "Revenue Share by Product"
+      }
+    }
+  }
+}

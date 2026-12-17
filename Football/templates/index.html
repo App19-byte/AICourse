@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101815">
+    <title>Football Match Intelligence Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#matches">Skip to match results</a>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Football Match Intelligence Studio home">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>FIELD<span class="brand-muted">NOTES</span><small>MATCH INTELLIGENCE STUDIO</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="live-indicator"><i></i><span id="health-label">Connecting to source</span></span>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">YOUR LOCAL FOOTBALL COMMAND CENTRE</p>
+          <h1>Read the game<br><em>as it unfolds.</em></h1>
+          <p class="hero-intro">A clear view of the scoreboard, the rules shaping it, and how much to trust the data.</p>
+        </div>
+        <div class="hero-stat" aria-live="polite">
+          <span class="stat-label">MATCHES IN VIEW</span>
+          <strong id="hero-count">—</strong>
+          <span id="hero-date">Waiting for scoreboard</span>
+        </div>
+        <div class="hero-orbit" aria-hidden="true"><span>90</span><i></i></div>
+      </section>
+
+      <section class="mission panel" aria-labelledby="mission-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">MISSION CONTROL <span>/ 02</span></p><h2 id="mission-title">Shape your matchday</h2></div>
+          <button class="text-button" id="reset-filters" type="button">Reset filters <span aria-hidden="true">↺</span></button>
+        </div>
+        <form id="filters-form" class="filter-grid">
+          <label class="field">
+            <span>Competition <small id="league-catalogue-status" role="status">Loading ESPN leagues…</small></span>
+            <select id="league" name="league" data-default="{{ defaults.league }}">
+              <option value="sco.1">Scottish Premiership</option>
+              <option value="eng.1">English Premier League</option>
+              <option value="fra.1">France · Ligue 1</option>
+              <option value="ger.1">Germany · Bundesliga</option>
+            </select>
+          </label>
+          <label class="field team-field">
+            <span>Exact team name <small>Optional</small></span>
+            <input id="team" name="team" type="search" maxlength="100" placeholder="All teams" autocomplete="off" value="{{ defaults.team }}">
+          </label>
+          <fieldset class="field status-field">
+            <legend>Match status</legend>
+            <div class="status-chips" role="radiogroup" aria-label="Match status">
+              <label class="status-option"><input type="radio" name="status" value="all" {% if defaults.status == 'all' %}checked{% endif %}><span>All</span></label>
+              <label class="status-option"><input type="radio" name="status" value="completed" {% if defaults.status == 'completed' %}checked{% endif %}><span>Completed</span></label>
+              <label class="status-option"><input type="radio" name="status" value="scheduled" {% if defaults.status == 'scheduled' %}checked{% endif %}><span>Scheduled</span></label>
+            </div>
+          </fieldset>
+          <label class="field">
+            <span>Scoreboard date <small>Optional</small></span>
+            <input id="match-date" name="date" type="date">
+          </label>
+          <label class="field">
+            <span>Kickoff timezone</span>
+            <select id="timezone" name="timezone" data-default="{{ defaults.timezone }}">
+              <option value="Europe/London">London · Europe/London</option>
+              <option value="UTC">UTC</option>
+              <option value="Europe/Paris">Paris · Europe/Paris</option>
+              <option value="America/New_York">New York · America/New_York</option>
+            </select>
+          </label>
+          <label class="today-control">
+            <input id="today-only" type="checkbox" {% if defaults.today_only %}checked{% endif %}>
+            <span class="toggle" aria-hidden="true"></span>
+            <span><b>Today only</b><small>Use selected timezone</small></span>
+          </label>
+          <div class="filter-actions">
+            <button class="button button-primary" type="submit"><span aria-hidden="true">↻</span> Refresh matches</button>
+          </div>
+        </form>
+        <div class="filter-summary" aria-live="polite">
+          <span><b id="total-count">—</b> scoreboard matches</span>
+          <span class="summary-separator">/</span>
+          <span><b id="filtered-count">—</b> match your rules</span>
+          <span class="updated-label" id="updated-at">Not refreshed yet</span>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="story panel" id="matches" aria-labelledby="story-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">STORYLINE EXPLORER <span>/ 03</span></p><h2 id="story-title">The matchday, in sequence</h2></div>
+            <label class="sort-control">Sort
+              <select id="sort-order" aria-label="Sort matches">
+                <option value="ascending">Kickoff · earliest</option>
+                <option value="descending">Kickoff · latest</option>
+              </select>
+            </label>
+          </div>
+          <div class="match-meta"><span id="competition-label">ESPN SCOREBOARD</span><span id="cache-state">Awaiting data</span></div>
+          <div id="match-state" class="state-message" role="status">Loading the scoreboard…</div>
+          <ol id="match-list" class="timeline" aria-label="Filtered football matches"></ol>
+        </section>
+
+        <aside class="side-column">
+          <section class="rule-lab panel" aria-labelledby="rules-title">
+            <p class="eyebrow">RULE LAB <span>/ 04</span></p>
+            <h2 id="rules-title">Why these matches?</h2>
+            <div id="active-rules" class="rule-chips" aria-label="Active filters"></div>
+            <div id="rule-counts" class="rule-counts"></div>
+            <details class="explanation">
+              <summary>See exclusions and reasons</summary>
+              <ul id="exclusion-list"></ul>
+            </details>
+            <div class="preview-block">
+              <div><span class="mini-label">LIVE REPORT PREVIEW</span><span id="preview-count"></span></div>
+              <pre id="report-preview" aria-label="Preview of the text report">Report preview appears after loading.</pre>
+            </div>
+          </section>
+
+          <section class="trust panel" aria-labelledby="trust-title">
+            <div class="section-heading compact">
+              <div><p class="eyebrow">DATA TRUST <span>/ 05</span></p><h2 id="trust-title">Know the source</h2></div>
+              <span class="trust-mark" aria-hidden="true">✓</span>
+            </div>
+            <dl class="trust-list">
+              <div><dt>Source</dt><dd id="trust-source">ESPN Soccer</dd></div>
+              <div><dt>Response</dt><dd id="trust-response">Not requested</dd></div>
+              <div><dt>Fetched</dt><dd id="trust-fetched">—</dd></div>
+              <div><dt>Data age</dt><dd id="trust-age">—</dd></div>
+              <div><dt>Missing fields</dt><dd id="trust-missing">None reported</dd></div>
+            </dl>
+            <p class="trust-warning" id="trust-warning" hidden></p>
+            <p class="scope-note" id="scope-note">ESPN's scoreboard is not a full-season archive.</p>
+          </section>
+
+          <section class="briefing panel" aria-labelledby="briefing-title">
+            <p class="eyebrow">MATCHDAY BRIEFING <span>/ 06</span></p>
+            <h2 id="briefing-title">The facts at a glance</h2>
+            <div class="briefing-stats">
+              <div><strong id="completed-count">—</strong><span>Completed</span></div>
+              <div><strong id="scheduled-count">—</strong><span>Scheduled</span></div>
+            </div>
+            <p class="briefing-sample" id="briefing-sample">Based on the matches in view.</p>
+            <ul id="highlights-list" class="highlights-list"></ul>
+          </section>
+
+          <section class="report-center panel" aria-labelledby="report-title">
+            <p class="eyebrow">REPORT CENTER <span>/ 07</span></p>
+            <h2 id="report-title">Take the data with you</h2>
+            <p>Downloads reflect the same filters and scoreboard response shown here.</p>
+            <div class="export-buttons">
+              <button type="button" data-export="txt">Download TXT <span>↓</span></button>
+              <button type="button" data-export="csv">Download CSV <span>↓</span></button>
+              <button type="button" data-export="json">Download JSON <span>↓</span></button>
+            </div>
+            <p class="export-status" id="export-status" role="status"></p>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <footer><span>FIELDNOTES · LOCAL MATCH INTELLIGENCE</span><span>Data supplied by ESPN · no logos, trackers, or remote assets</span></footer>
+  </body>
+</html>

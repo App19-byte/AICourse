@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101512">
+  <meta name="description" content="Find your next favorite show with Afterglow, a thoughtful TV discovery guide powered by TVMaze.">
+  <title>Afterglow — Find your next favorite show</title>
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#discover">Skip to show discovery</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Afterglow home">
+        <span class="brand-symbol" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 8.5 9.5 5l4.3 3.5L18 5l4.5 3.5L27 5v21.5H5V8.5Z" stroke="currentColor" stroke-width="2"/>
+            <path d="m13 13 7 3.5-7 3.5v-7Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-word">afterglow<span>.</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link nav-link-active" href="#discover">Discover</a>
+        <button class="nav-link watchlist-link" id="watchlist-jump" type="button">
+          My watchlist <span class="nav-count" id="favorite-count">0</span>
+        </button>
+      </nav>
+
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> A better kind of watchlist</p>
+        <h1 id="hero-title">Find your next<br><em>favorite feeling.</em></h1>
+        <p class="hero-description">
+          The show you can’t stop thinking about is out there. Let’s find it.
+        </p>
+
+        <form class="search-form" id="search-form" role="search">
+          <label class="sr-only" for="search-input">Search TV shows by title</label>
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search a title, like Severance"
+            autocomplete="off"
+            maxlength="100"
+            aria-controls="show-grid"
+          >
+          <button class="search-clear" id="search-clear" type="button" aria-label="Clear search" hidden>×</button>
+          <button class="search-submit" type="submit">
+            <span>Find a show</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </form>
+        <p class="search-hint">Try a title, or browse by mood, genre, and rating below.</p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="art-spark spark-one">✳</div>
+        <div class="art-spark spark-two">✦</div>
+        <div class="art-poster">
+          <div class="poster-topline"><span>TONIGHT'S PICK</span><span>AG. 01</span></div>
+          <div class="poster-sun"></div>
+          <div class="poster-horizon"></div>
+          <div class="poster-caption">
+            <span>MAKE ROOM FOR</span>
+            <strong>the<br>unexpected.</strong>
+          </div>
+          <div class="poster-footer"><span>YOUR NEXT CHAPTER</span><span>▶</span></div>
+        </div>
+        <div class="art-note art-note-top"><span class="note-icon">✦</span> Curiosity, rewarded</div>
+        <div class="art-note art-note-bottom"><span class="note-pulse"></span> <span id="catalog-teaser">Stories from every mood</span></div>
+      </div>
+    </section>
+
+    <section class="discover shell" id="discover" aria-labelledby="discover-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow section-eyebrow">The good part starts here</p>
+          <h2 id="discover-title">Your next <em>great watch.</em></h2>
+        </div>
+        <div class="catalog-meta" aria-label="Catalog information">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span><strong id="catalog-count">—</strong> shows</span>
+          <span class="meta-divider" aria-hidden="true"></span>
+          <span><strong id="genre-count">—</strong> genres</span>
+        </div>
+      </div>
+
+      <div class="filter-panel">
+        <div class="filter-controls" role="group" aria-label="Filter and sort shows">
+          <label class="filter-field">
+            <span class="filter-label">Genre</span>
+            <select id="genre-filter">
+              <option value="">All genres</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span class="filter-label">Minimum rating</span>
+            <select id="rating-filter">
+              <option value="">Any rating</option>
+              <option value="5">5+ out of 10</option>
+              <option value="6">6+ out of 10</option>
+              <option value="7">7+ out of 10</option>
+              <option value="8">8+ out of 10</option>
+              <option value="9">9+ out of 10</option>
+            </select>
+          </label>
+          <label class="filter-field sort-field">
+            <span class="filter-label">Sort by</span>
+            <select id="sort-filter">
+              <option value="featured">Featured</option>
+              <option value="rating">Highest rated</option>
+              <option value="alphabetical">A to Z</option>
+            </select>
+          </label>
+        </div>
+        <div class="filter-actions">
+          <button class="watchlist-filter" id="favorites-only" type="button" aria-pressed="false">
+            <span aria-hidden="true">♡</span> Saved <span id="saved-filter-count">0</span>
+          </button>
+          <button class="reset-button" id="reset-filters" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="genre-rail" id="genre-chips" role="group" aria-label="Popular genres"></div>
+
+      <div class="results-heading">
+        <p id="result-summary" aria-live="polite">Finding your next favorite…</p>
+        <p class="results-source">SHOWS PROVIDED BY <span>TVMAZE</span></p>
+      </div>
+
+      <div class="app-status" id="app-status" role="status" aria-live="polite" hidden>
+        <span class="status-mark" aria-hidden="true">!</span>
+        <span id="status-message"></span>
+        <button id="retry-button" type="button" hidden>Try again</button>
+      </div>
+      <p class="storage-notice" id="storage-notice" role="status" aria-live="polite" hidden></p>
+
+      <div class="show-grid" id="show-grid" aria-live="polite" aria-busy="true"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-orbit" aria-hidden="true">✳</div>
+        <h3 id="empty-title">No shows in this orbit</h3>
+        <p id="empty-copy">Try adjusting your filters and see where you land.</p>
+        <button class="text-button" id="empty-reset" type="button">Clear filters <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="load-more-wrap">
+        <button class="load-more" id="load-more" type="button" hidden>
+          <span>Explore more shows</span><span class="load-more-arrow" aria-hidden="true">↓</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="show-dialog" id="show-dialog" aria-labelledby="dialog-title">
+    <button class="dialog-close" id="dialog-close" type="button" aria-label="Close show details">×</button>
+    <div class="dialog-layout">
+      <div class="dialog-poster-wrap">
+        <img class="dialog-poster" id="dialog-poster" alt="" hidden>
+        <div class="dialog-poster-placeholder" id="dialog-poster-placeholder" aria-hidden="true">AG</div>
+        <span class="dialog-rating" id="dialog-rating"></span>
+      </div>
+      <div class="dialog-content">
+        <p class="eyebrow">A story worth staying in for</p>
+        <h2 id="dialog-title"></h2>
+        <p class="dialog-meta" id="dialog-meta"></p>
+        <div class="dialog-genres" id="dialog-genres" aria-label="Show genres"></div>
+        <p class="dialog-summary" id="dialog-summary"></p>
+        <p class="dialog-channel" id="dialog-channel"></p>
+        <div class="dialog-actions">
+          <button class="dialog-save" id="dialog-save" type="button">♡ Save to watchlist</button>
+          <a class="dialog-tvmaze-link" id="dialog-tvmaze-link" target="_blank" rel="noopener noreferrer">
+            More on TVMaze <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="brand footer-brand" href="#top" aria-label="Afterglow home">
+        <span class="brand-word">afterglow<span>.</span></span>
+      </a>
+      <p>Good stories, found together. Show data by <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">TVMaze</a>.</p>
+      <a class="back-to-top" href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

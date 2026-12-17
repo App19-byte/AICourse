@@ -1,0 +1,42 @@
+{
+  "apiRoot": "https://api.tvmaze.com",
+  "catalogPage": 0,
+  "catalogPageDelayMs": 550,
+  "runningStatus": "Running",
+  "favoritesStorageKey": "whats-on-favorites",
+  "topRatedLimit": 5,
+  "recommendationLimit": 4,
+  "castLimit": 6,
+  "showOptionGenreLimit": 2,
+  "filters": {
+    "genres": [
+      "Action",
+      "Adventure",
+      "Anime",
+      "Children",
+      "Comedy",
+      "Crime",
+      "DIY",
+      "Drama",
+      "Espionage",
+      "Family",
+      "Fantasy",
+      "Food",
+      "History",
+      "Horror",
+      "Legal",
+      "Medical",
+      "Music",
+      "Mystery",
+      "Nature",
+      "Romance",
+      "Science-Fiction",
+      "Sports",
+      "Supernatural",
+      "Thriller",
+      "War",
+      "Western"
+    ],
+    "minimumRatings": [5, 6, 7, 8]
+  }
+}

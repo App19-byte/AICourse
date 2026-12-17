@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-16T13:59:09.168997+00:00",
+  "searchTerm": "Breaking Bad",
+  "ratingThreshold": 8,
+  "apiResultCount": 8,
+  "matchingResultCount": 2,
+  "qualifyingResultCount": 1,
+  "results": [
+    {
+      "id": 169,
+      "name": "Breaking Bad",
+      "rating": 9.2,
+      "url": "https://www.tvmaze.com/shows/169/breaking-bad"
+    }
+  ]
+}

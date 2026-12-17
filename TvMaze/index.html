@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#110e11">
+  <title>Whats on</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Brand and TVMaze attribution. -->
+  <header class="topbar shell">
+    <a class="brand" href="#" aria-label="Whats on home">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span class="brand-name">Whats on</span>
+    </a>
+    <a class="source-label" href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">
+      Powered by TVMaze
+    </a>
+  </header>
+
+  <!-- Saved collection and show search controls. -->
+  <div class="top-layout">
+    <aside class="panel favorites-panel" aria-labelledby="favorites-title">
+      <div class="panel-heading">
+        <div>
+          <span class="panel-label">Your collection</span>
+          <h2 id="favorites-title">Favourite shows</h2>
+        </div>
+        <span class="favorite-count" id="favorites-count">0 saved</span>
+      </div>
+      <p class="empty-note" id="favorites-empty">
+        Save a show to keep it close. Your favourites stay in this browser.
+      </p>
+      <div class="favorites-list" id="favorites-list"></div>
+      <p class="favorite-feedback" id="favorites-feedback" role="status" aria-live="polite" hidden></p>
+      <p class="favorite-privacy">Saved locally on this device; no account needed.</p>
+    </aside>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Your next show starts here</p>
+      <h1 id="page-title">Find your next <span>great watch.</span></h1>
+      <p class="intro-copy">
+        Search a series or browse by genre and minimum rating to find your next great watch.
+      </p>
+      <div class="search-wrap">
+        <form class="search-form" id="search-form" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <input
+            class="search-input"
+            id="search-input"
+            type="search"
+            placeholder="Search a TV show, e.g. Severance"
+            autocomplete="off"
+            aria-label="TV show name"
+            aria-controls="search-results"
+            aria-expanded="false"
+          >
+          <button class="search-button" id="search-button" type="submit">Search</button>
+        </form>
+        <div class="filter-controls" role="group" aria-label="Filter search results">
+          <label class="filter-field" for="genre-filter">
+            <span>Genre</span>
+            <select id="genre-filter">
+              <option value="">Any genre</option>
+            </select>
+          </label>
+          <label class="filter-field" for="rating-filter">
+            <span>Minimum rating</span>
+            <select id="rating-filter">
+              <option value="">Any rating</option>
+            </select>
+          </label>
+        </div>
+        <p class="search-message" id="search-message" role="status" aria-live="polite">
+          Search by title, or select a genre or rating to browse without a title.
+        </p>
+        <div class="search-results" id="search-results" role="region" aria-label="TV show search results" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Current-airing shows and the selected-show details drawer. -->
+  <main class="shell">
+    <section class="panel top-rated-panel" aria-labelledby="top-rated-title">
+      <div class="panel-heading">
+        <div>
+          <span class="panel-label">Top rated</span>
+          <h2 id="top-rated-title">Top-rated <span id="running-status-label">running</span> shows</h2>
+        </div>
+      </div>
+      <p class="recommendation-note">Highest-rated shows matching the configured status in the configured TVMaze catalog page.</p>
+      <div class="top-rated-list" id="top-rated-list" aria-live="polite">
+        <p class="empty-note">Loading current shows…</p>
+      </div>
+    </section>
+
+    <!-- The drawer stays in the document so search results remain available. -->
+    <section id="show-details" aria-labelledby="details-panel-title" aria-live="polite" hidden>
+      <header class="details-drawer-header">
+        <div>
+          <span class="panel-label">Show details</span>
+          <h2 id="details-panel-title">Selected show</h2>
+        </div>
+        <button class="details-close" id="close-details" type="button">Close</button>
+      </header>
+      <article class="show-card">
+        <div class="poster" id="show-poster" aria-label="Show poster"></div>
+        <div class="show-information">
+          <div class="show-heading">
+            <span class="show-status" id="show-status"></span>
+            <button class="favorite-toggle" id="favorite-toggle" type="button" aria-pressed="false">
+              ♡ Save show
+            </button>
+          </div>
+          <h2 class="show-title" id="show-name" tabindex="-1"></h2>
+          <p class="show-meta" id="show-meta"></p>
+          <div class="genre-list" id="show-genres" aria-label="Genres"></div>
+          <p class="show-summary" id="show-summary"></p>
+          <a class="tvmaze-link" id="show-link" target="_blank" rel="noopener noreferrer">
+            View on TVMaze <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
+
+      <section class="facts" aria-label="Show information">
+        <article class="fact">
+          <span class="fact-label">TVMaze rating</span>
+          <strong class="fact-value" id="show-rating">—</strong>
+          <span class="fact-note">Out of 10</span>
+        </article>
+        <article class="fact">
+          <span class="fact-label">Series status</span>
+          <strong class="fact-value" id="status-value">—</strong>
+          <span class="fact-note">Current TVMaze listing</span>
+        </article>
+        <article class="fact">
+          <span class="fact-label">Channel / platform</span>
+          <strong class="fact-value" id="show-channel">—</strong>
+          <span class="fact-note" id="channel-type">TVMaze listing</span>
+        </article>
+        <article class="fact">
+          <span class="fact-label">Next episode</span>
+          <strong class="fact-value" id="next-episode-title">—</strong>
+          <span class="fact-note" id="next-episode-date">Checking schedule…</span>
+        </article>
+      </section>
+
+      <section class="panel cast-panel" aria-labelledby="cast-title">
+        <div class="panel-heading">
+          <div>
+            <span class="panel-label">On screen</span>
+            <h2 id="cast-title">Main cast</h2>
+          </div>
+        </div>
+        <div class="cast-list" id="show-cast" aria-live="polite">
+          <p class="empty-note">Cast will appear when you select a show.</p>
+        </div>
+      </section>
+
+      <div class="lower-grid">
+        <section class="panel" aria-labelledby="reviews-title">
+          <div class="panel-heading">
+            <div>
+              <span class="panel-label">Audience pulse</span>
+              <h2 id="reviews-title">Recent reviews</h2>
+            </div>
+          </div>
+          <div class="panel-content review-note" id="reviews-content"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="recommendations-title">
+          <div class="panel-heading">
+            <div>
+              <span class="panel-label">If you liked this</span>
+              <h2 id="recommendations-title">You might also like</h2>
+            </div>
+          </div>
+          <p class="recommendation-note">Picked from TVMaze by shared genres.</p>
+          <div class="recommendations" id="recommendations"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Show information and ratings provided by <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">TVMaze</a>.
+    Recommendations are based on shared genres.
+  </footer>
+
+  <!-- app.js loads config.json before wiring the page interactions. -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales Dashboard</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, sans-serif; color: #172033; background: #f3f6fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 28px max(24px, calc((100% - 1180px) / 2)); color: white; background: #172554; }
+    header h1 { margin: 0 0 8px; font-size: 28px; }
+    header p { margin: 0; color: #dbeafe; }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 20px 36px; }
+    .cards, .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card, .panel { padding: 20px; border: 1px solid #e1e7f0; border-radius: 12px; background: white; box-shadow: 0 2px 8px #0f172a0a; }
+    .metric { margin-top: 8px; font-size: 27px; font-weight: 700; color: #1d4ed8; }
+    .label, .hint { color: #64748b; font-size: 14px; }
+    .panel { margin-top: 18px; min-width: 0; }
+    .panel h2 { margin: 0 0 8px; font-size: 19px; }
+    .chart { width: 100%; height: auto; display: block; overflow: visible; }
+    .filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 10px; }
+    select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 7px; background: white; font: inherit; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #e8edf4; white-space: nowrap; }
+    th { color: #475569; background: #f8fafc; }
+    .status { color: #a16207; font-weight: 600; }
+    .empty { color: #64748b; padding: 20px 0; }
+    @media (max-width: 600px) { header { padding: 22px 18px; } main { padding: 0 12px 24px; } .card, .panel { padding: 15px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sales Dashboard</h1>
+    <p>Cleaned sales data, summarized by date and category. Incomplete values are not included in revenue totals.</p>
+  </header>
+  <main>
+    <section class="cards" aria-label="Sales summary">
+      <div class="card"><div class="label">Revenue from complete sales</div><div class="metric" id="total-revenue"></div></div>
+      <div class="card"><div class="label">Sales records</div><div class="metric" id="record-count"></div></div>
+      <div class="card"><div class="label">Records needing review</div><div class="metric" id="review-count"></div></div>
+    </section>
+    <section class="charts" aria-label="Sales charts">
+      <div class="panel"><h2>Revenue by date</h2><p class="hint">Only complete sales contribute to revenue; dates with incomplete orders are still shown.</p><div id="date-chart"></div></div>
+      <div class="panel"><h2>Revenue by region</h2><div id="region-chart"></div></div>
+      <div class="panel"><h2>Revenue share by product</h2><div id="product-chart"></div></div>
+    </section>
+    <section class="panel">
+      <h2>Sales records by date</h2>
+      <div class="filter">
+        <label for="date-filter">Show date:</label>
+        <select id="date-filter"><option value="all">All dates</option></select>
+        <span class="hint" id="visible-count"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Order</th><th>Region</th><th>Salesperson</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody id="sales-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    const sales = __SALES_DATA__;
+    const palette = ["#2563eb", "#f97316", "#16a34a", "#9333ea", "#e11d48", "#0891b2", "#ca8a04"];
+    const currency = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+    const complete = sales.filter(row => typeof row.Total_Sales === "number");
+    const sum = rows => rows.reduce((total, row) => total + row.Total_Sales, 0);
+    document.getElementById("total-revenue").textContent = currency.format(sum(complete));
+    document.getElementById("record-count").textContent = sales.length;
+    document.getElementById("review-count").textContent = sales.filter(row =>
+      !row.Date || !row.Order_ID || !row.Region || !row.Salesperson ||
+      !row.Product || row.Total_Sales === null
+    ).length;
+
+    function renderLineChart(container, entries) {
+      const width = 760, height = 300, left = 58, right = 18, top = 18, bottom = 55;
+      if (!entries.length) {
+        container.innerHTML = '<p class="empty">No dated sales available.</p>';
+        return;
+      }
+      const max = Math.max(...entries.map(item => item.value), 1);
+      const x = index => left + (entries.length === 1 ? (width - left - right) / 2 :
+        index * (width - left - right) / (entries.length - 1));
+      const y = value => height - bottom - value / max * (height - top - bottom);
+      let svg = `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Daily revenue line chart">`;
+      for (let tick = 0; tick <= 4; tick++) {
+        const value = max * tick / 4, tickY = y(value);
+        svg += `<line x1="${left}" y1="${tickY}" x2="${width - right}" y2="${tickY}" stroke="#e2e8f0"/>`;
+        svg += `<text x="${left - 8}" y="${tickY + 4}" text-anchor="end" font-size="11" fill="#64748b">${currency.format(value)}</text>`;
+      }
+      const points = entries.map((item, index) => `${x(index)},${y(item.value)}`).join(" ");
+      svg += `<polyline points="${points}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>`;
+      entries.forEach((item, index) => {
+        const px = x(index), py = y(item.value);
+        svg += `<circle cx="${px}" cy="${py}" r="5" fill="#2563eb"><title>${esc(item.date)}: ${currency.format(item.value)} (${item.orders} orders)</title></circle>`;
+        svg += `<text x="${px}" y="${height - bottom + 20}" text-anchor="middle" font-size="11" fill="#475569">${esc(item.date.slice(5))}</text>`;
+      });
+      svg += "</svg>";
+      container.innerHTML = svg;
+    }
+
+    function renderBars(container, entries, title) {
+      const width = 700, rowHeight = 38, height = Math.max(100, 54 + entries.length * rowHeight);
+      if (!entries.length) {
+        container.innerHTML = '<p class="empty">No complete sales available.</p>';
+        return;
+      }
+      const left = 145, maxWidth = 390, max = Math.max(...entries.map(item => item.value), 1);
+      let svg = `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}">`;
+      entries.forEach((item, index) => {
+        const y = 28 + index * rowHeight, barWidth = item.value / max * maxWidth;
+        svg += `<text x="${left - 10}" y="${y + 17}" text-anchor="end" font-size="13" fill="#334155">${esc(item.label)}</text>`;
+        svg += `<rect x="${left}" y="${y}" width="${barWidth}" height="23" rx="4" fill="${palette[index % palette.length]}"/>`;
+        svg += `<text x="${left + barWidth + 7}" y="${y + 16}" font-size="12" fill="#334155">${currency.format(item.value)}</text>`;
+      });
+      svg += "</svg>";
+      container.innerHTML = svg;
+    }
+
+    function renderPie(container, entries) {
+      const width = 700, height = 330, cx = 155, cy = 165, radius = 125;
+      if (!entries.length) {
+        container.innerHTML = '<p class="empty">No complete sales available.</p>';
+        return;
+      }
+      const total = entries.reduce((value, item) => value + item.value, 0);
+      let angle = -Math.PI / 2;
+      let svg = `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Revenue share by product pie chart">`;
+      entries.forEach((item, index) => {
+        const fraction = item.value / total, end = angle + fraction * Math.PI * 2;
+        const sx = cx + radius * Math.cos(angle), sy = cy + radius * Math.sin(angle);
+        const ex = cx + radius * Math.cos(end), ey = cy + radius * Math.sin(end);
+        const large = fraction > 0.5 ? 1 : 0;
+        const path = entries.length === 1
+          ? `M ${cx} ${cy} L ${cx + radius} ${cy} A ${radius} ${radius} 0 1 1 ${cx - radius} ${cy} A ${radius} ${radius} 0 1 1 ${cx + radius} ${cy} Z`
+          : `M ${cx} ${cy} L ${sx} ${sy} A ${radius} ${radius} 0 ${large} 1 ${ex} ${ey} Z`;
+        const color = palette[index % palette.length];
+        svg += `<path d="${path}" fill="${color}" stroke="white" stroke-width="2"><title>${esc(item.label)}: ${currency.format(item.value)} (${(fraction * 100).toFixed(1)}%)</title></path>`;
+        const ly = 58 + index * 36;
+        svg += `<rect x="330" y="${ly - 14}" width="16" height="16" rx="3" fill="${color}"/>`;
+        svg += `<text x="355" y="${ly}" font-size="13" fill="#334155">${esc(item.label)} — ${currency.format(item.value)} (${(fraction * 100).toFixed(1)}%)</text>`;
+        angle = end;
+      });
+      svg += "</svg>";
+      container.innerHTML = svg;
+    }
+
+    const dailyMap = new Map();
+    sales.forEach(row => {
+      if (!row.Date) return;
+      if (!dailyMap.has(row.Date)) dailyMap.set(row.Date, { date: row.Date, value: 0, orders: 0 });
+      const item = dailyMap.get(row.Date);
+      item.orders++;
+      if (typeof row.Total_Sales === "number") item.value += row.Total_Sales;
+    });
+    renderLineChart(document.getElementById("date-chart"),
+      [...dailyMap.values()].sort((a, b) => a.date.localeCompare(b.date)));
+
+    const groupRevenue = key => {
+      const groups = new Map();
+      complete.forEach(row => {
+        const label = row[key] || "Unspecified";
+        groups.set(label, (groups.get(label) || 0) + row.Total_Sales);
+      });
+      return [...groups].map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value);
+    };
+    renderBars(document.getElementById("region-chart"), groupRevenue("Region"), "Revenue by region");
+    renderPie(document.getElementById("product-chart"), groupRevenue("Product"));
+
+    const dates = [...new Set(sales.map(row => row.Date || ""))].sort((a, b) =>
+      a && b ? a.localeCompare(b) : a ? -1 : b ? 1 : 0);
+    const filter = document.getElementById("date-filter");
+    dates.forEach(date => {
+      const option = document.createElement("option");
+      option.value = date || "undated";
+      option.textContent = date || "Undated";
+      filter.appendChild(option);
+    });
+    function renderTable() {
+      const selected = filter.value;
+      const visible = sales.filter(row => selected === "all" ||
+        (selected === "undated" ? !row.Date : row.Date === selected))
+        .sort((a, b) => (a.Date || "9999").localeCompare(b.Date || "9999") ||
+          (a.Order_ID || "").localeCompare(b.Order_ID || ""));
+      document.getElementById("visible-count").textContent = `${visible.length} record(s)`;
+      document.getElementById("sales-rows").innerHTML = visible.map(row => {
+        const needsReview = !row.Date || !row.Order_ID || !row.Region ||
+          !row.Salesperson || !row.Product || row.Total_Sales === null;
+        return `<tr>
+          <td>${esc(row.Date || "Undated")}</td><td>${esc(row.Order_ID || "—")}</td>
+          <td>${esc(row.Region || "—")}</td><td>${esc(row.Salesperson || "—")}</td>
+          <td>${esc(row.Product || "—")}</td><td>${row.Quantity ?? "—"}</td>
+          <td>${row.Total_Sales === null ? "—" : currency.format(row.Total_Sales)}</td>
+          <td class="${needsReview ? "status" : ""}">${needsReview ? "Needs review" : "Complete"}</td>
+        </tr>`;
+      }).join("");
+    }
+    filter.addEventListener("change", renderTable);
+    renderTable();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "league": "sco.1",
+  "team_filter": "Celtic",
+  "output_file": "football_report.txt",
+  "status_filter": "all",
+  "today_only": false,
+  "timezone": "Europe/London",
+  "logging": {
+    "level": "INFO",
+    "file": "automation.log",
+    "console_enabled": true,
+    "file_enabled": true,
+    "max_bytes": 10485760,
+    "backup_count": 5
+  },
+  "settings": {
+    "timeout_seconds": 10,
+    "max_retries": 2,
+    "retry_backoff_seconds": 0.25,
+    "cache_ttl_seconds": 300
+  }
+}

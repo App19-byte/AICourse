@@ -1,0 +1,26 @@
+# Editor and operating-system state
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Runtime logs and generated local state
+*.log
+*.log.*
+
+# Sales records and reports may contain personal or business data
+/cleanedData.csv
+SalesAnalyse/messy_sales.csv
+SalesAnalyse/cleaned_sales.csv
+SalesAnalyse/sales_dashboard.html
+SalesAnalyse/sales_charts/*.svg
+/sales_charts/*.svg
