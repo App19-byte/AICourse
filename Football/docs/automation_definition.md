@@ -26,6 +26,8 @@ Football Match Monitor retrieves a limited scoreboard window from ESPN, applies 
 6. Render a factual report/briefing, freshness and missing-field metadata, then either atomically write the configured CLI report or return a download from Flask.
 7. Cache web responses for the configured TTL to make the visible list and report exports refer to the same scoreboard response.
 
+The web competition selector separately loads ESPN's public soccer league index via `/api/leagues`; catalogue links are parsed as identifiers only, and the browser never fetches ESPN directly. A league listed in the index may not currently return a scoreboard.
+
 ## Outputs
 
 - `football_report.txt`: readable CLI report, only after a successful live response.

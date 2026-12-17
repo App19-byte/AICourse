@@ -8,12 +8,13 @@ pytest 9.2.0, and Ruff 0.17.7 were available.
 
 PASS — Automated tests
 Command: python -m pytest -q -rs
-Evidence: 42 passed, 1 skipped. Coverage includes config validation and both
+Evidence: 43 passed, 1 skipped. Coverage includes config validation and both
 sco.1/eng.1 values; BR-01 through BR-07 filter behavior; timezone boundary and
 combined filters; ESPN parsing, homeAway ordering, placeholder/missing scores,
-HTTP/JSON/timeout/retry failures; atomic report/TXT/CSV/JSON output; logging;
-Flask routes, same-origin report downloads, matching preview/export, catalogue
-parsing/caching, and safe upstream errors.
+league catalogue validation, HTTP/JSON/timeout/retry failures; atomic
+report/TXT/CSV/JSON output; logging; Flask routes, catalogue caching, blank
+startup filters, same-origin report downloads, matching preview/export, and
+errors.
 
 SKIP — Symlink escape test
 Evidence: tests/test_config.py skipped symlink creation because it is
@@ -42,13 +43,10 @@ Evidence: Browser loaded the titled HTML application and its live API data.
 With the optional team filter cleared, 4 returned fixtures were selected;
 Rule Lab showed cumulative counts, Data Trust showed the ESPN source/fetch
 time, and each scheduled fixture displayed "Score unavailable" rather than a
-placeholder 0–0. Flask test-client tests independently verified health,
-config, matches, validation, report, and league catalogue endpoints.
-
-PASS — Live ESPN league catalogue
-Evidence: A real GET /api/leagues returned HTTP 200 with 220 available soccer
-league entries. Scottish Premiership (sco.1), English Premier League (eng.1),
-Ligue 1 (fra.1), Bundesliga (ger.1), and UEFA Champions League were present.
+placeholder 0–0. On a fresh page load, team and date were blank, status was
+All, and Today was off. The selector listed 220 ESPN catalog entries and kept
+sco.1 selected. Flask test-client tests independently verified health, config,
+matches, catalogue caching/errors, validation, and report endpoints.
 
 PASS — Windows one-click launcher
 Command: open_football_studio.bat

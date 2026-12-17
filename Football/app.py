@@ -201,9 +201,9 @@ def create_app(config_path: Path | str | None = None) -> Flask:
             "index.html",
             defaults={
                 "league": config.league,
-                "team": config.team_filter,
-                "status": config.status_filter,
-                "today_only": config.today_only,
+                "team": "",
+                "status": "all",
+                "today_only": False,
                 "timezone": config.timezone,
             },
         )

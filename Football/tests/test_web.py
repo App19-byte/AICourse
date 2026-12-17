@@ -39,51 +39,56 @@ def scoreboard():
 
 def test_home_config_and_health_routes(test_app):
     app, client = test_app
-    assert client.get("/").status_code == 200
+    page = client.get("/")
+    assert page.status_code == 200
+    html = page.get_data(as_text=True)
+    assert (
+        'type="search" maxlength="100" placeholder="All teams" autocomplete="off" value=""' in html
+    )
+    assert 'name="status" value="all" checked' in html
+    assert 'id="today-only" type="checkbox"' in html
+    assert 'id="match-date" name="date" type="date">' in html
     config = client.get("/api/config").get_json()
     assert config["league"] == "sco.1"
+    assert config["team_filter"] == "Celtic"
     assert "logging" not in config
     assert "project_root" not in str(config)
     assert client.get("/api/health").get_json()["status"] == "ok"
 
 
-def test_league_catalogue_endpoint_returns_and_caches_all_entries(
+def test_league_catalog_route_returns_and_caches_all_available_codes(
     test_app, app_module, monkeypatch
 ):
     _, client = test_app
-    catalog = [
-        {"code": "eng.1", "name": "English Premier League"},
-        {"code": "sco.1", "name": "Scottish Premiership"},
-    ]
     calls = []
 
-    def fetch_catalog(settings):
-        calls.append(settings)
-        return catalog, datetime(2026, 12, 17, tzinfo=UTC)
+    def fake_catalog(settings):
+        calls.append(settings.timeout_seconds)
+        return [
+            {"code": "eng.1", "name": "English Premier League"},
+            {"code": "uefa.champions", "name": "UEFA Champions League"},
+        ], datetime(2026, 12, 17, tzinfo=UTC)
 
-    monkeypatch.setattr(app_module, "fetch_league_catalog", fetch_catalog)
-    live = client.get("/api/leagues")
-    assert live.status_code == 200
-    assert live.get_json()["count"] == 2
-    assert live.get_json()["cache_label"] == "Live catalogue"
-    cached = client.get("/api/leagues")
-    assert cached.get_json()["cache_label"] == "Cached catalogue"
+    monkeypatch.setattr(app_module, "fetch_league_catalog", fake_catalog)
+    first = client.get("/api/leagues")
+    second = client.get("/api/leagues")
+    assert first.status_code == 200
+    assert first.get_json()["count"] == 2
+    assert first.get_json()["cache_label"] == "Live catalogue"
+    assert second.get_json()["cache_label"] == "Cached catalogue"
     assert len(calls) == 1
 
 
-def test_league_catalogue_endpoint_reports_safe_upstream_error(test_app, app_module, monkeypatch):
+def test_league_catalog_failure_is_reported(test_app, app_module, monkeypatch):
     _, client = test_app
     monkeypatch.setattr(
         app_module,
         "fetch_league_catalog",
-        lambda settings: (_ for _ in ()).throw(
-            app_module.ESPNError("ESPN's league catalogue is unavailable.")
-        ),
+        lambda settings: (_ for _ in ()).throw(app_module.ESPNError("Catalogue unavailable.")),
     )
     response = client.get("/api/leagues")
     assert response.status_code == 502
-    assert "unavailable" in response.get_json()["error"]
-    assert "Traceback" not in response.get_data(as_text=True)
+    assert response.get_json()["error"] == "Catalogue unavailable."
 
 
 def test_matches_route_filters_counts_trust_and_preview(test_app, app_module, monkeypatch):

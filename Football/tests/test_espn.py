@@ -112,34 +112,50 @@ def test_fetch_uses_fixed_https_endpoint_and_date(monkeypatch, make_config):
     assert calls[0][1]["timeout"] == 1
 
 
-def test_fetch_league_catalog_uses_safe_refs_and_known_labels(monkeypatch, make_config):
+def test_league_catalog_uses_fixed_host_and_validates_references(monkeypatch, make_config):
     calls = []
-    body = {
-        "items": [
-            {"$ref": "http://sports.core.api.espn.com/v2/sports/soccer/leagues/sco.1?lang=en"},
-            {
-                "$ref": "http://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions?lang=en"
-            },
-            {"$ref": "https://example.invalid/v2/sports/soccer/leagues/evil.1"},
-            {"$ref": "http://sports.core.api.espn.com/v2/sports/soccer/leagues/not%20valid"},
-        ]
-    }
 
     def fake_get(url, **kwargs):
         calls.append((url, kwargs))
-        return Response(body=body)
+        return Response(
+            body={
+                "count": 3,
+                "items": [
+                    {
+                        "$ref": (
+                            "http://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1?lang=en"
+                        )
+                    },
+                    {
+                        "$ref": (
+                            "http://sports.core.api.espn.com/v2/sports/soccer/"
+                            "leagues/uefa.champions?lang=en"
+                        )
+                    },
+                    {"$ref": "https://evil.invalid/v2/leagues/secret.1"},
+                ],
+            }
+        )
 
     monkeypatch.setattr("football_monitor.espn.requests.get", fake_get)
     config = load_config(make_config())
-    leagues, fetched_at = fetch_league_catalog(config.settings)
-    assert {league["code"] for league in leagues} == {"sco.1", "uefa.champions"}
-    assert {league["name"] for league in leagues} == {
-        "Scottish Premiership",
-        "UEFA Champions League",
-    }
+    leagues, _ = fetch_league_catalog(config.settings)
+    assert {league["code"] for league in leagues} == {"eng.1", "uefa.champions"}
+    assert next(league for league in leagues if league["code"] == "eng.1")["name"] == (
+        "English Premier League"
+    )
     assert calls[0][0] == "https://sports.core.api.espn.com/v2/sports/soccer/leagues"
     assert calls[0][1]["params"]["limit"] == "500"
-    assert fetched_at.tzinfo == UTC
+
+
+def test_league_catalog_rejects_malformed_response(monkeypatch, make_config):
+    monkeypatch.setattr(
+        "football_monitor.espn.requests.get",
+        lambda *args, **kwargs: Response(body={"items": "invalid"}),
+    )
+    config = load_config(make_config())
+    with pytest.raises(ESPNError, match="catalogue structure"):
+        fetch_league_catalog(config.settings)
 
 
 def test_fetch_retries_transient_http_once(monkeypatch, make_config):

@@ -50,12 +50,13 @@ The app requests `https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/
 `football_monitor.py` loads and validates the root JSON configuration, initializes rotating standard-library logging, retrieves and parses the scoreboard, applies the same filters as the web service, and writes the text report atomically. The Flask app serves the Jinja template and static assets; browser JavaScript talks only to local `/api/` endpoints. Report downloads are generated from the same cached scoreboard snapshot and filters and cannot write to client-selected paths. Mutating report requests require a matching `Origin` header.
 
 The UI includes the Match Storyline Explorer, explainable Rule Lab with staged counts/exclusions, Data Trust panel, factual Matchday Briefing, and TXT/CSV/JSON Report Center. Search uses exact team matching; sorting and local preference for light/dark mode are handled in the browser. The scoreboard date control queries ESPN's date parameter. A limited scoreboard response is not a full-season archive.
+The competition selector loads ESPN's available soccer league codes from its Core API league index (`/api/leagues`) and caches that catalogue for the configured TTL. This can include leagues without an active scoreboard; ESPN's scoreboard availability is confirmed only when selected. The league index currently advertises hundreds of competitions and may change independently of this app.
 
 ### API routes
 
 - `GET /api/health` — local app status and most recent ESPN request outcome.
 - `GET /api/config` — safe filter defaults and non-secret settings; no filesystem paths.
-- `GET /api/leagues` — cached live catalogue of ESPN soccer league codes and readable names.
+- `GET /api/leagues` — cached league catalogue from ESPN; only fixed-host ESPN catalogue references are accepted.
 - `GET /api/matches` — validated league/team/status/today/timezone/date filters, matches, counts, trust data, report preview.
 - `POST /api/report` — same-origin JSON request containing `format` (`txt`, `csv`, or `json`) and optional filter values; returns an attachment, never writes a selected path.
 
@@ -90,4 +91,4 @@ A more specific implementation prompt improves reliability by naming exact files
 
 ## Scope status
 
-Implemented: the complete Tier 1 browser experience, shared CLI/web data path, same-origin report downloads, configurable response cache, score/status summary counts, and dynamic league selection populated from ESPN's live soccer league catalogue. Deferred: side-by-side team comparison, simultaneous multi-league fan-out, locally stored favourites, charts, printable briefing, `.ics` fixtures, scheduled auto-refresh, anomaly flags, and local reminders. These are intentionally omitted rather than presented as working controls; no demo fixtures are included.
+Implemented: the complete Tier 1 browser experience, shared CLI/web data path, same-origin report downloads, configurable response cache, and score/status summary counts. Deferred: side-by-side team comparison, simultaneous multi-league fan-out, locally stored favourites, charts, printable briefing, `.ics` fixtures, scheduled auto-refresh, anomaly flags, and local reminders. These are intentionally omitted rather than presented as working controls; no demo fixtures are included.
